@@ -8,6 +8,11 @@ import Transactions from "./pages/Transactions";
 import Categories from "./pages/Categories";
 import Budgets from "./pages/Budgets";
 import Reports from "./pages/Reports";
+import Market from "./pages/Market";
+import Wallet from "./pages/Wallet";
+import Portfolio from "./pages/Portfolio";
+import TradeHistory from "./pages/TradeHistory";
+import Leaderboard from "./pages/Leaderboard";
 import "./App.css";
 
 function App() {
@@ -25,6 +30,11 @@ function App() {
           <Route path="/categories" element={<Categories />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/market" element={<Market />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/trades" element={<TradeHistory />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
         </Routes>
       </div>
     </BrowserRouter>

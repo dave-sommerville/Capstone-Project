@@ -20,11 +20,11 @@ function Sidebar() {
 
       <h3>Fantasy Market</h3>
       <ul>
-        <li>Market</li>
-        <li>Virtual Wallet</li>
-        <li>Portfolio</li>
-        <li>Trade History</li>
-        <li>Leaderboard</li>
+        <li><Link to="/market">Market</Link></li>
+        <li><Link to="/wallet">Virtual Wallet</Link></li>
+        <li><Link to="/portfolio">Portfolio</Link></li>
+        <li><Link to="/trades">Trade History</Link></li>
+        <li><Link to="/leaderboard">Leaderboard</Link></li>
       </ul>
     </aside>
   );
