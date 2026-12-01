@@ -4,6 +4,10 @@ import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import Accounts from "./pages/Accounts";
+import Transactions from "./pages/Transactions";
+import Categories from "./pages/Categories";
+import Budgets from "./pages/Budgets";
+import Reports from "./pages/Reports";
 import "./App.css";
 
 function App() {
@@ -17,6 +21,10 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/accounts" element={<Accounts />} />
+          <Route path="/transactions" element={<Transactions />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/budgets" element={<Budgets />} />
+          <Route path="/reports" element={<Reports />} />
         </Routes>
       </div>
     </BrowserRouter>
