@@ -1,15 +1,17 @@
 
+import { Link } from "react-router-dom";
+
 function Sidebar() {
   return (
     <aside className="sidebar">
       <h3>Overview</h3>
       <ul>
-        <li>Dashboard</li>
+        <li><Link to="/">Dashboard</Link></li>
       </ul>
 
       <h3>Personal Finance</h3>
       <ul>
-        <li>Accounts</li>
+        <li><Link to="/accounts">Accounts</Link></li>
         <li>Transactions</li>
         <li>Categories</li>
         <li>Budgets</li>
