@@ -11,8 +11,8 @@ function Sidebar() {
 
       <h3>Personal Finance</h3>
       <ul>
-        <li><Link to="/accounts">Accounts</Link></li>
-        <li><Link to="/transactions">Transactions</Link></li>
+    
+         <li><Link to="/transactions">Transactions</Link></li>
         <li><Link to="/categories">Categories</Link></li>
         <li><Link to="/budgets">Budgets</Link></li>
         <li><Link to="/reports">Reports</Link></li>
