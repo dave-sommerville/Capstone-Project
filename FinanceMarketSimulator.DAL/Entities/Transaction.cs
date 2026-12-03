@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using FinanceMarketSimulator.DAL.Enums;
 
 namespace FinanceMarketSimulator.DAL.Entities
 {
@@ -7,9 +8,7 @@ namespace FinanceMarketSimulator.DAL.Entities
     {
         public int Id { get; set; }
 
-        [Required]
-        [MaxLength(20)]
-        public string Type { get; set; } = string.Empty;
+        public TransactionType Type { get; set; }
 
         [Required]
         [MaxLength(200)]
@@ -24,16 +23,8 @@ namespace FinanceMarketSimulator.DAL.Entities
 
         public ApplicationUser? User { get; set; }
 
-        public int CategoryId { get; set; }
+        public int? CategoryId { get; set; }
 
         public Category? Category { get; set; }
-
-        public int FinancialAccountId { get; set; }
-
-        public FinancialAccount? FinancialAccount { get; set; }
-
-        public int? TransferToAccountId { get; set; }
-
-        public FinancialAccount? TransferToAccount { get; set; }
     }
 }

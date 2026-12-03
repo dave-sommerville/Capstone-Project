@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using FinanceMarketSimulator.DAL.Enums;
 
 namespace FinanceMarketSimulator.DAL.Entities
 {
@@ -11,9 +12,7 @@ namespace FinanceMarketSimulator.DAL.Entities
         [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [Required]
-        [MaxLength(20)]
-        public string Type { get; set; } = string.Empty;
+        public CategoryType Type { get; set; }
 
         [Required]
         public string UserId { get; set; } = string.Empty;
