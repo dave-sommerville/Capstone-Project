@@ -1,4 +1,4 @@
-
+using FinanceMarketSimulator.DAL.Enums;
 namespace FinanceMarketSimulator.BLL.DTOs
 {
     public class CreateCategoryDto

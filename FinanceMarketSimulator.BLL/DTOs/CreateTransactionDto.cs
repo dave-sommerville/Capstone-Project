@@ -1,9 +1,11 @@
 
+using FinanceMarketSimulator.DAL.Enums;
+
 namespace FinanceMarketSimulator.BLL.DTOs
 {
     public class CreateTransactionDto
     {
-        public string Type { get; set; } = string.Empty;
+        public TransactionType Type { get; set; }
 
         public string Description { get; set; } = string.Empty;
 
@@ -11,10 +13,6 @@ namespace FinanceMarketSimulator.BLL.DTOs
 
         public DateTime TransactionDate { get; set; }
 
-        public int CategoryId { get; set; }
-
-        public int FinancialAccountId { get; set; }
-
-        public int? TransferToAccountId { get; set; }
+        public int? CategoryId { get; set; }
     }
 }

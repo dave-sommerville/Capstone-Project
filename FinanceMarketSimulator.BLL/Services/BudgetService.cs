@@ -1,5 +1,6 @@
 
 using FinanceMarketSimulator.BLL.DTOs;
+using FinanceMarketSimulator.DAL.Enums;
 using FinanceMarketSimulator.DAL.Data;
 using FinanceMarketSimulator.DAL.Entities;
 using Microsoft.EntityFrameworkCore;

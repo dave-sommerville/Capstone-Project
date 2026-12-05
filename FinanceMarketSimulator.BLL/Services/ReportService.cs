@@ -2,6 +2,7 @@
 using FinanceMarketSimulator.BLL.DTOs;
 using FinanceMarketSimulator.DAL.Data;
 using Microsoft.EntityFrameworkCore;
+using FinanceMarketSimulator.DAL.Enums;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
