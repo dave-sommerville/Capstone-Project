@@ -49,7 +49,6 @@
   color: #dc2626;
 }
 
-/* Forms */
 
 .finance-form {
   display: flex;
@@ -88,7 +87,6 @@
   background-color: #334155;
 }
 
-/* Tables */
 
 .table-wrapper {
   overflow-x: auto;
@@ -128,7 +126,7 @@
   background-color: #dc2626;
 }
 
-/* Reports */
+
 
 .report-select {
   margin-left: 15px;
@@ -146,7 +144,6 @@
   width: 100%;
 }
 
-/* Responsive layout */
 
 @media (max-width: 1000px) {
   .finance-summary {

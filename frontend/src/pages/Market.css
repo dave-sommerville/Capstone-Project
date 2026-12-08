@@ -19,8 +19,6 @@
   font-size: 13px;
 }
 
-/* Cards */
-
 .market-card {
   background-color: white;
   padding: 25px;
@@ -47,8 +45,6 @@
   gap: 20px;
 }
 
-/* Wallet */
-
 .wallet-banner {
   background-color: #0f172a;
   color: white;
@@ -71,7 +67,7 @@
   color: #cbd5e1;
 }
 
-/* Tables */
+
 
 .market-table-wrapper {
   overflow-x: auto;
@@ -109,8 +105,6 @@
 .sell-button {
   background-color: #dc2626;
 }
-
-/* Forms */
 
 .market-form {
   display: flex;
@@ -167,7 +161,6 @@
   background-color: #dbeafe;
 }
 
-/* Responsive Design */
 
 @media (max-width: 1000px) {
   .market-summary {
