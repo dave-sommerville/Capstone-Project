@@ -1,5 +1,6 @@
 using FinanceMarketSimulator.BLL.Services;
 using FinanceMarketSimulator.DAL.Data;
+using FinanceMarketSimulator.BLL.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,14 +8,23 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
+// Connect to MySQL database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySql(
         connectionString,
         ServerVersion.AutoDetect(connectionString)
     ));
 
-// Add services to the container.
+// Register Personal Finance Services
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddScoped<IBudgetService, BudgetService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
+// Add authorization
+builder.Services.AddAuthorization();
+
+// Add controllers
 builder.Services.AddControllers();
 builder.Services.AddScoped<TradingService>();
 builder.Services.AddScoped<PortfolioService>();
@@ -25,6 +35,7 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// Database connection test
 app.MapGet("/api/database-test", async (ApplicationDbContext db) =>
 {
     try
@@ -45,7 +56,7 @@ app.MapGet("/api/database-test", async (ApplicationDbContext db) =>
     }
 });
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
