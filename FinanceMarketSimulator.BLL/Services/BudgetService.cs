@@ -73,9 +73,7 @@ namespace FinanceMarketSimulator.BLL.Services
                 throw new InvalidOperationException("Category not found.");
             }
 
-            if (!category.Type.Equals(
-                "Expense",
-                StringComparison.OrdinalIgnoreCase))
+            if (category.Type != CategoryType.Expense)
             {
                 throw new InvalidOperationException(
                     "A budget must use an Expense category.");
@@ -125,7 +123,7 @@ namespace FinanceMarketSimulator.BLL.Services
                 .Where(t =>
                     t.UserId == budget.UserId &&
                     t.CategoryId == budget.CategoryId &&
-                    t.Type == "Expense" &&
+                    t.Type == TransactionType.Expense &&
                     t.TransactionDate >= budget.StartDate &&
                     t.TransactionDate <= budget.EndDate)
                 .SumAsync(t => (decimal?)t.Amount) ?? 0;

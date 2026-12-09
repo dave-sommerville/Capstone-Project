@@ -21,6 +21,7 @@ namespace FinanceMarketSimulator.DAL.Data
 
         public DbSet<Holding> Holdings { get; set; }
 
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
