@@ -53,15 +53,15 @@ namespace FinanceMarketSimulator.BLL.Services
                     t.UserId == userId &&
                     t.TransactionDate >= startDate.Date &&
                     t.TransactionDate < exclusiveEndDate &&
-                    (t.Type == "Income" || t.Type == "Expense"))
+                    (t.Type == TransactionType.Income || t.Type == TransactionType.Expense))
                 .ToListAsync();
 
             decimal totalIncome = transactions
-                .Where(t => t.Type == "Income")
+                .Where(t => t.Type == TransactionType.Income)
                 .Sum(t => t.Amount);
 
             decimal totalExpenses = transactions
-                .Where(t => t.Type == "Expense")
+                .Where(t => t.Type == TransactionType.Expense)
                 .Sum(t => t.Amount);
 
             return new FinancialReportDto
