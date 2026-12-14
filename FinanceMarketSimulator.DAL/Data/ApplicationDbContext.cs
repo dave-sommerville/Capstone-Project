@@ -21,6 +21,18 @@ namespace FinanceMarketSimulator.DAL.Data
 
         public DbSet<Holding> Holdings { get; set; }
 
+
+        // Personal Finance DbSets
+         public DbSet<Category> Categories { get; set; }
+
+        public DbSet<Transaction> Transactions { get; set; }
+
+        public DbSet<Budget> Budgets { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -65,6 +77,47 @@ namespace FinanceMarketSimulator.DAL.Data
                 .HasIndex(h => new { h.UserId, h.AssetId })
                 .IsUnique();
 
+             // =====================================
+            // PERSONAL FINANCE RELATIONSHIPS
+            // =====================================
+
+            // User and Category relationship (One-to-Many)
+            builder.Entity<Category>()
+                .HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User and Transaction relationship (One-to-Many)
+            builder.Entity<Transaction>()
+                .HasOne(t => t.User)
+                .WithMany()
+                .HasForeignKey(t => t.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Category and Transaction relationship (One-to-Many)
+            builder.Entity<Transaction>()
+                .HasOne(t => t.Category)
+                .WithMany(c => c.Transactions)
+                .HasForeignKey(t => t.CategoryId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User and Budget relationship (One-to-Many)
+            builder.Entity<Budget>()
+                .HasOne(b => b.User)
+                .WithMany()
+                .HasForeignKey(b => b.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Category and Budget relationship (One-to-Many)
+            builder.Entity<Budget>()
+                .HasOne(b => b.Category)
+                .WithMany(c => c.Budgets)
+                .HasForeignKey(b => b.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+   
+
             // Decimal precision
             builder.Entity<Asset>()
                 .Property(a => a.CurrentPrice)
@@ -93,6 +146,21 @@ namespace FinanceMarketSimulator.DAL.Data
             builder.Entity<Trade>()
                 .Property(t => t.TotalAmount)
                 .HasPrecision(18, 2);
+
+
+            // Personal Finance
+            builder.Entity<Transaction>()
+                .Property(t => t.Amount)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Budget>()
+                .Property(b => b.Amount)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Budget>()
+                .Property(b => b.SpentAmount)
+                .HasPrecision(18, 2);
+    
 
             // Sample assets
             var seedDate = new DateTime(
