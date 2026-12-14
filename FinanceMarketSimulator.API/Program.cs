@@ -1,12 +1,13 @@
 using FinanceMarketSimulator.BLL.Services;
 using FinanceMarketSimulator.DAL.Data;
-using FinanceMarketSimulator.BLL.Services;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection");
+string connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "DefaultConnection is missing."); 
 
 // Connect to MySQL database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -33,15 +34,14 @@ builder.Services.AddScoped<WalletService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 // Database connection test
 app.MapGet("/api/database-test", async (ApplicationDbContext db) =>
 {
     try
     {
-        var canConnect = await db.Database.CanConnectAsync();
-
+       bool canConnect = await db.Database.CanConnectAsync();
         return Results.Ok(new
         {
             DatabaseConnected = canConnect,
