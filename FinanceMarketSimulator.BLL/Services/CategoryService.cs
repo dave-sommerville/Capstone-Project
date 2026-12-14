@@ -1,41 +1,40 @@
 
 using FinanceMarketSimulator.BLL.DTOs;
-using FinanceMarketSimulator.DAL.Data;
+using FinanceMarketSimulator.BLL.Services;
 using FinanceMarketSimulator.DAL.Entities;
 using FinanceMarketSimulator.DAL.Enums;
-using Microsoft.EntityFrameworkCore;
+using FinanceMarketSimulator.DAL.Repositories;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
     public class CategoryService : ICategoryService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ICategoryRepository _categoryRepository;
 
-        public CategoryService(ApplicationDbContext context)
+        public CategoryService(ICategoryRepository categoryRepository)
         {
-            _context = context;
+            _categoryRepository = categoryRepository;
         }
 
         public async Task<List<CategoryDto>> GetAllCategoriesAsync(
             string userId)
         {
-            return await _context.Categories
-                .Where(c => c.UserId == userId)
-                .Select(c => new CategoryDto
-                {
-                    Id = c.Id,
-                    Name = c.Name,
-                    Type = c.Type
-                })
-                .ToListAsync();
+            var categories =
+                await _categoryRepository.GetAllByUserIdAsync(userId);
+
+            return categories.Select(c => new CategoryDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Type = c.Type
+            }).ToList();
         }
 
         public async Task<CategoryDto?> GetCategoryByIdAsync(
             int id, string userId)
         {
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(c =>
-                    c.Id == id && c.UserId == userId);
+            var category =
+                await _categoryRepository.GetByIdAsync(id, userId);
 
             if (category == null)
             {
@@ -72,9 +71,8 @@ namespace FinanceMarketSimulator.BLL.Services
                 UserId = userId
             };
 
-            _context.Categories.Add(category);
-
-            await _context.SaveChangesAsync();
+            await _categoryRepository.AddAsync(category);
+            await _categoryRepository.SaveChangesAsync();
 
             return new CategoryDto
             {
@@ -87,9 +85,8 @@ namespace FinanceMarketSimulator.BLL.Services
         public async Task<bool> DeleteCategoryAsync(
             int id, string userId)
         {
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(c =>
-                    c.Id == id && c.UserId == userId);
+            var category =
+                await _categoryRepository.GetByIdAsync(id, userId);
 
             if (category == null)
             {
@@ -97,11 +94,8 @@ namespace FinanceMarketSimulator.BLL.Services
             }
 
             bool isUsed =
-                await _context.Transactions.AnyAsync(t =>
-                    t.CategoryId == id && t.UserId == userId)
-                ||
-                await _context.Budgets.AnyAsync(b =>
-                    b.CategoryId == id && b.UserId == userId);
+                await _categoryRepository.HasTransactionsOrBudgetsAsync(
+                    id, userId);
 
             if (isUsed)
             {
@@ -109,9 +103,8 @@ namespace FinanceMarketSimulator.BLL.Services
                     "This category is being used by a transaction or budget.");
             }
 
-            _context.Categories.Remove(category);
-
-            await _context.SaveChangesAsync();
+            await _categoryRepository.DeleteAsync(category);
+            await _categoryRepository.SaveChangesAsync();
 
             return true;
         }

@@ -9,6 +9,11 @@ namespace FinanceMarketSimulator.DAL.Repositories
 
         Task<Transaction?> GetByIdAsync(int id, string userId);
 
+        Task<List<Transaction>> GetByUserAndDateRangeAsync(
+            string userId,
+            DateTime startDate,
+            DateTime endDate);
+
         Task AddAsync(Transaction transaction);
 
         Task DeleteAsync(Transaction transaction);

@@ -1,28 +1,29 @@
 
 using FinanceMarketSimulator.BLL.DTOs;
-using FinanceMarketSimulator.DAL.Data;
 using FinanceMarketSimulator.DAL.Entities;
 using FinanceMarketSimulator.DAL.Enums;
-using Microsoft.EntityFrameworkCore;
+using FinanceMarketSimulator.DAL.Repositories;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
     public class BudgetService : IBudgetService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IBudgetRepository _budgetRepository;
+        private readonly ICategoryRepository _categoryRepository;
 
-        public BudgetService(ApplicationDbContext context)
+        public BudgetService(
+            IBudgetRepository budgetRepository,
+            ICategoryRepository categoryRepository)
         {
-            _context = context;
+            _budgetRepository = budgetRepository;
+            _categoryRepository = categoryRepository;
         }
 
         public async Task<List<BudgetDto>> GetAllBudgetsAsync(
             string userId)
         {
-            var budgets = await _context.Budgets
-                .Include(b => b.Category)
-                .Where(b => b.UserId == userId)
-                .ToListAsync();
+            var budgets =
+                await _budgetRepository.GetAllByUserIdAsync(userId);
 
             var result = new List<BudgetDto>();
 
@@ -37,10 +38,8 @@ namespace FinanceMarketSimulator.BLL.Services
         public async Task<BudgetDto?> GetBudgetByIdAsync(
             int id, string userId)
         {
-            var budget = await _context.Budgets
-                .Include(b => b.Category)
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id && b.UserId == userId);
+            var budget =
+                await _budgetRepository.GetByIdAsync(id, userId);
 
             if (budget == null)
             {
@@ -71,10 +70,9 @@ namespace FinanceMarketSimulator.BLL.Services
                     "End date cannot be earlier than start date.");
             }
 
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(c =>
-                    c.Id == dto.CategoryId &&
-                    c.UserId == userId);
+            var category = await _categoryRepository.GetByIdAsync(
+                dto.CategoryId,
+                userId);
 
             if (category == null)
             {
@@ -100,9 +98,8 @@ namespace FinanceMarketSimulator.BLL.Services
                 Category = category
             };
 
-            _context.Budgets.Add(budget);
-
-            await _context.SaveChangesAsync();
+            await _budgetRepository.AddAsync(budget);
+            await _budgetRepository.SaveChangesAsync();
 
             return await MapBudgetAsync(budget);
         }
@@ -110,18 +107,16 @@ namespace FinanceMarketSimulator.BLL.Services
         public async Task<bool> DeleteBudgetAsync(
             int id, string userId)
         {
-            var budget = await _context.Budgets
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id && b.UserId == userId);
+            var budget =
+                await _budgetRepository.GetByIdAsync(id, userId);
 
             if (budget == null)
             {
                 return false;
             }
 
-            _context.Budgets.Remove(budget);
-
-            await _context.SaveChangesAsync();
+            await _budgetRepository.DeleteAsync(budget);
+            await _budgetRepository.SaveChangesAsync();
 
             return true;
         }
@@ -129,15 +124,12 @@ namespace FinanceMarketSimulator.BLL.Services
         private async Task<BudgetDto> MapBudgetAsync(
             Budget budget)
         {
-            decimal spentAmount = await _context.Transactions
-                .Where(t =>
-                    t.UserId == budget.UserId &&
-                    t.CategoryId == budget.CategoryId &&
-                    t.Type == TransactionType.Expense &&
-                    t.TransactionDate >= budget.StartDate.Date &&
-                    t.TransactionDate < budget.EndDate.Date.AddDays(1))
-                .Select(t => (decimal?)t.Amount)
-                .SumAsync() ?? 0;
+            decimal spentAmount =
+                await _budgetRepository.GetSpentAmountAsync(
+                    budget.UserId,
+                    budget.CategoryId,
+                    budget.StartDate,
+                    budget.EndDate);
 
             decimal remainingAmount = budget.Amount - spentAmount;
 

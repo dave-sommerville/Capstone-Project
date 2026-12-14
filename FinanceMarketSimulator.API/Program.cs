@@ -1,5 +1,6 @@
 
 using FinanceMarketSimulator.DAL.Data;
+using FinanceMarketSimulator.DAL.Repositories;
 using FinanceMarketSimulator.BLL.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,11 @@ var connectionString = builder.Configuration
 // Connect to SQL Server Express
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+// Register Personal Finance Repositories
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
+builder.Services.AddScoped<IBudgetRepository, BudgetRepository>();
 
 // Register Personal Finance Services
 builder.Services.AddScoped<ICategoryService, CategoryService>();
