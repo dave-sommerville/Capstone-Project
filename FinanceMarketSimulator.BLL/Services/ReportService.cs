@@ -1,8 +1,8 @@
 
 using FinanceMarketSimulator.BLL.DTOs;
 using FinanceMarketSimulator.DAL.Data;
-using Microsoft.EntityFrameworkCore;
 using FinanceMarketSimulator.DAL.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
@@ -46,27 +46,29 @@ namespace FinanceMarketSimulator.BLL.Services
                     "End date cannot be earlier than start date.");
             }
 
-            DateTime exclusiveEndDate = endDate.Date.AddDays(1);
+            DateTime firstDate = startDate.Date;
+            DateTime lastDate = endDate.Date.AddDays(1);
 
             var transactions = await _context.Transactions
                 .Where(t =>
                     t.UserId == userId &&
-                    t.TransactionDate >= startDate.Date &&
-                    t.TransactionDate < exclusiveEndDate &&
-                    (t.Type == "Income" || t.Type == "Expense"))
+                    t.TransactionDate >= firstDate &&
+                    t.TransactionDate < lastDate &&
+                    (t.Type == TransactionType.Income ||
+                     t.Type == TransactionType.Expense))
                 .ToListAsync();
 
             decimal totalIncome = transactions
-                .Where(t => t.Type == "Income")
+                .Where(t => t.Type == TransactionType.Income)
                 .Sum(t => t.Amount);
 
             decimal totalExpenses = transactions
-                .Where(t => t.Type == "Expense")
+                .Where(t => t.Type == TransactionType.Expense)
                 .Sum(t => t.Amount);
 
             return new FinancialReportDto
             {
-                StartDate = startDate.Date,
+                StartDate = firstDate,
                 EndDate = endDate.Date,
                 TotalIncome = totalIncome,
                 TotalExpenses = totalExpenses,
