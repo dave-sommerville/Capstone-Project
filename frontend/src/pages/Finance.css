@@ -1,0 +1,160 @@
+.finance-page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #0f172a;
+}
+
+.finance-page h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.finance-page p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.finance-card {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  min-width: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.finance-card h2 {
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.finance-card h3 {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.finance-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.positive {
+  color: #16a34a;
+}
+
+.negative {
+  color: #dc2626;
+}
+
+
+.finance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.finance-form label {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.finance-form input,
+.finance-form select,
+.report-select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: #0f172a;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.finance-form button {
+  background-color: #0f172a;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.finance-form button:hover {
+  background-color: #334155;
+}
+
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.finance-table th {
+  background-color: #f1f5f9;
+  text-align: left;
+}
+
+.finance-table th,
+.finance-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.finance-table button {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  margin: 3px;
+}
+
+.edit-button {
+  background-color: #2563eb;
+}
+
+.delete-button {
+  background-color: #dc2626;
+}
+
+
+
+.report-select {
+  margin-left: 15px;
+}
+
+.finance-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.finance-chart {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+
+@media (max-width: 1000px) {
+  .finance-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .finance-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .finance-table {
+    font-size: 12px;
+  }
+}

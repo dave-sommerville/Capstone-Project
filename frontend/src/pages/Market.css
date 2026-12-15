@@ -1,0 +1,173 @@
+.market-page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #0f172a;
+}
+
+.market-page h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.market-page p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.market-notice {
+  font-size: 13px;
+}
+
+.market-card {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  min-width: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.market-card h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.market-card h3 {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.market-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.wallet-banner {
+  background-color: #0f172a;
+  color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.wallet-banner h3 {
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.wallet-banner h1 {
+  font-size: 34px;
+  color: white;
+}
+
+.wallet-banner p {
+  color: #cbd5e1;
+}
+
+
+
+.market-table-wrapper {
+  overflow-x: auto;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.market-table th {
+  background-color: #f1f5f9;
+  text-align: left;
+}
+
+.market-table th,
+.market-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.market-table button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  margin: 3px;
+}
+
+.buy-button {
+  background-color: #16a34a;
+}
+
+.sell-button {
+  background-color: #dc2626;
+}
+
+.market-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.market-form label {
+  font-weight: 600;
+}
+
+.market-form input,
+.market-form select,
+.market-select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.market-form button {
+  background-color: #0f172a;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.market-form button:hover {
+  background-color: #334155;
+}
+
+.market-message {
+  background-color: #f1f5f9;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+
+.market-positive {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.market-negative {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.current-user {
+  background-color: #dbeafe;
+}
+
+
+@media (max-width: 1000px) {
+  .market-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .market-table {
+    font-size: 13px;
+  }
+}

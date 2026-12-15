@@ -1,9 +1,9 @@
-
 using FinanceMarketSimulator.BLL.DTOs;
 using FinanceMarketSimulator.BLL.Services;
 using FinanceMarketSimulator.DAL.Entities;
 using FinanceMarketSimulator.DAL.Enums;
 using FinanceMarketSimulator.DAL.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
@@ -78,7 +78,7 @@ namespace FinanceMarketSimulator.BLL.Services
             {
                 Id = category.Id,
                 Name = category.Name,
-                Type = category.Type
+                Type = category.Type.ToString()
             };
         }
 
