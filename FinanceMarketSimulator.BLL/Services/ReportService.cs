@@ -1,18 +1,18 @@
 
 using FinanceMarketSimulator.BLL.DTOs;
-using FinanceMarketSimulator.DAL.Data;
-using Microsoft.EntityFrameworkCore;
 using FinanceMarketSimulator.DAL.Enums;
+using FinanceMarketSimulator.DAL.Repositories;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
     public class ReportService : IReportService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ITransactionRepository _transactionRepository;
 
-        public ReportService(ApplicationDbContext context)
+        public ReportService(
+            ITransactionRepository transactionRepository)
         {
-            _context = context;
+            _transactionRepository = transactionRepository;
         }
 
         public async Task<FinancialReportDto> GetLast30DaysReportAsync(
@@ -46,15 +46,11 @@ namespace FinanceMarketSimulator.BLL.Services
                     "End date cannot be earlier than start date.");
             }
 
-            DateTime exclusiveEndDate = endDate.Date.AddDays(1);
-
-            var transactions = await _context.Transactions
-                .Where(t =>
-                    t.UserId == userId &&
-                    t.TransactionDate >= startDate.Date &&
-                    t.TransactionDate < exclusiveEndDate &&
-                    (t.Type == TransactionType.Income || t.Type == TransactionType.Expense))
-                .ToListAsync();
+            var transactions =
+                await _transactionRepository.GetByUserAndDateRangeAsync(
+                    userId,
+                    startDate,
+                    endDate);
 
             decimal totalIncome = transactions
                 .Where(t => t.Type == TransactionType.Income)
