@@ -1,5 +1,5 @@
-
 using FinanceMarketSimulator.DAL.Enums;
+
 namespace FinanceMarketSimulator.BLL.DTOs
 {
     public class CategoryDto
@@ -8,6 +8,6 @@ namespace FinanceMarketSimulator.BLL.DTOs
 
         public string Name { get; set; } = string.Empty;
 
-        public string Type { get; set; } = string.Empty;
+        public CategoryType Type { get; set; }
     }
 }

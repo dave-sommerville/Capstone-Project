@@ -1,93 +1,110 @@
 using FinanceMarketSimulator.BLL.DTOs;
-using FinanceMarketSimulator.DAL.Data;
+using FinanceMarketSimulator.BLL.Services;
 using FinanceMarketSimulator.DAL.Entities;
 using FinanceMarketSimulator.DAL.Enums;
+using FinanceMarketSimulator.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
     public class CategoryService : ICategoryService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ICategoryRepository _categoryRepository;
 
-        public CategoryService(ApplicationDbContext context)
+        public CategoryService(ICategoryRepository categoryRepository)
         {
-            _context = context;
+            _categoryRepository = categoryRepository;
         }
 
-        public async Task<List<CategoryDto>> GetAllCategoriesAsync(string userId)
+        public async Task<List<CategoryDto>> GetAllCategoriesAsync(
+            string userId)
         {
-            return await _context.Categories
-                .Where(c => c.UserId == userId)
-                .Select(c => new CategoryDto
-                {
-                    Id = c.Id,
-                    Name = c.Name,
-                    Type = c.Type.ToString()
-                })
-                .ToListAsync();
+            var categories =
+                await _categoryRepository.GetAllByUserIdAsync(userId);
+
+            return categories.Select(c => new CategoryDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Type = c.Type
+            }).ToList();
         }
 
         public async Task<CategoryDto?> GetCategoryByIdAsync(
-            int id,
-            string userId)
+            int id, string userId)
         {
-            return await _context.Categories
-                .Where(c => c.Id == id && c.UserId == userId)
-                .Select(c => new CategoryDto
-                {
-                    Id = c.Id,
-                    Name = c.Name,
-                    Type = c.Type.ToString()
-                })
-                .FirstOrDefaultAsync();
-        }
+            var category =
+                await _categoryRepository.GetByIdAsync(id, userId);
 
-        public async Task<CategoryDto> CreateCategoryAsync(
-            CreateCategoryDto dto,
-            string userId)
-        {
-            if (!Enum.TryParse<CategoryType>(
-                    dto.Type,
-                    ignoreCase: true,
-                    out var categoryType))
+            if (category == null)
             {
-                throw new InvalidOperationException(
-                    "Category type must be Income or Expense.");
+                return null;
             }
-
-            var category = new Category
-            {
-                Name = dto.Name,
-                Type = categoryType,
-                UserId = userId
-            };
-
-            _context.Categories.Add(category);
-            await _context.SaveChangesAsync();
 
             return new CategoryDto
             {
                 Id = category.Id,
                 Name = category.Name,
-                Type = category.Type.ToString()
+                Type = category.Type
             };
         }
 
-        public async Task<bool> DeleteCategoryAsync(int id, string userId)
+        public async Task<CategoryDto> CreateCategoryAsync(
+            CreateCategoryDto dto, string userId)
         {
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(c =>
-                    c.Id == id &&
-                    c.UserId == userId);
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                throw new InvalidOperationException(
+                    "Category name is required.");
+            }
+
+            if (!Enum.IsDefined(typeof(CategoryType), dto.Type))
+            {
+                throw new InvalidOperationException(
+                    "Invalid category type.");
+            }
+
+            var category = new Category
+            {
+                Name = dto.Name.Trim(),
+                Type = dto.Type,
+                UserId = userId
+            };
+
+            await _categoryRepository.AddAsync(category);
+            await _categoryRepository.SaveChangesAsync();
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Type = category.Type
+            };
+        }
+
+        public async Task<bool> DeleteCategoryAsync(
+            int id, string userId)
+        {
+            var category =
+                await _categoryRepository.GetByIdAsync(id, userId);
 
             if (category == null)
             {
                 return false;
             }
 
-            _context.Categories.Remove(category);
-            await _context.SaveChangesAsync();
+            bool isUsed =
+                await _categoryRepository.HasTransactionsOrBudgetsAsync(
+                    id, userId);
+
+            if (isUsed)
+            {
+                throw new InvalidOperationException(
+                    "This category is being used by a transaction or budget.");
+            }
+
+            await _categoryRepository.DeleteAsync(category);
+            await _categoryRepository.SaveChangesAsync();
 
             return true;
         }

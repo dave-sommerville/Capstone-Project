@@ -1,27 +1,29 @@
 
 using FinanceMarketSimulator.BLL.DTOs;
-using FinanceMarketSimulator.DAL.Enums;
-using FinanceMarketSimulator.DAL.Data;
 using FinanceMarketSimulator.DAL.Entities;
-using Microsoft.EntityFrameworkCore;
+using FinanceMarketSimulator.DAL.Enums;
+using FinanceMarketSimulator.DAL.Repositories;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
     public class BudgetService : IBudgetService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IBudgetRepository _budgetRepository;
+        private readonly ICategoryRepository _categoryRepository;
 
-        public BudgetService(ApplicationDbContext context)
+        public BudgetService(
+            IBudgetRepository budgetRepository,
+            ICategoryRepository categoryRepository)
         {
-            _context = context;
+            _budgetRepository = budgetRepository;
+            _categoryRepository = categoryRepository;
         }
 
-        public async Task<List<BudgetDto>> GetAllBudgetsAsync(string userId)
+        public async Task<List<BudgetDto>> GetAllBudgetsAsync(
+            string userId)
         {
-            var budgets = await _context.Budgets
-                .Include(b => b.Category)
-                .Where(b => b.UserId == userId)
-                .ToListAsync();
+            var budgets =
+                await _budgetRepository.GetAllByUserIdAsync(userId);
 
             var result = new List<BudgetDto>();
 
@@ -34,10 +36,10 @@ namespace FinanceMarketSimulator.BLL.Services
         }
 
         public async Task<BudgetDto?> GetBudgetByIdAsync(
-            int id,
-            string userId)
+            int id, string userId)
         {
-            var budget = await _context.Budgets.Include(b => b.Category).FirstOrDefaultAsync(b =>b.Id == id && b.UserId == userId);
+            var budget =
+                await _budgetRepository.GetByIdAsync(id, userId);
 
             if (budget == null)
             {
@@ -48,85 +50,88 @@ namespace FinanceMarketSimulator.BLL.Services
         }
 
         public async Task<BudgetDto> CreateBudgetAsync(
-            CreateBudgetDto dto,
-            string userId)
+            CreateBudgetDto dto, string userId)
         {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                throw new InvalidOperationException(
+                    "Budget name is required.");
+            }
+
             if (dto.Amount <= 0)
             {
                 throw new InvalidOperationException(
                     "Budget amount must be greater than zero.");
             }
 
-            if (dto.EndDate < dto.StartDate)
+            if (dto.EndDate.Date < dto.StartDate.Date)
             {
                 throw new InvalidOperationException(
-                    "End date must be after the start date.");
+                    "End date cannot be earlier than start date.");
             }
 
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(c =>
-                    c.Id == dto.CategoryId &&
-                    c.UserId == userId);
+            var category = await _categoryRepository.GetByIdAsync(
+                dto.CategoryId,
+                userId);
 
             if (category == null)
             {
-                throw new InvalidOperationException("Category not found.");
+                throw new InvalidOperationException(
+                    "Category not found.");
             }
 
             if (category.Type != CategoryType.Expense)
             {
                 throw new InvalidOperationException(
-                    "A budget must use an Expense category.");
+                    "Budgets can only use expense categories.");
             }
 
             var budget = new Budget
             {
-                Name = dto.Name,
+                Name = dto.Name.Trim(),
                 Amount = dto.Amount,
                 SpentAmount = 0,
-                StartDate = dto.StartDate,
-                EndDate = dto.EndDate,
+                StartDate = dto.StartDate.Date,
+                EndDate = dto.EndDate.Date,
                 UserId = userId,
-                CategoryId = dto.CategoryId
+                CategoryId = dto.CategoryId,
+                Category = category
             };
 
-            _context.Budgets.Add(budget);
-
-            await _context.SaveChangesAsync();
-
-            budget.Category = category;
+            await _budgetRepository.AddAsync(budget);
+            await _budgetRepository.SaveChangesAsync();
 
             return await MapBudgetAsync(budget);
         }
 
-        public async Task<bool> DeleteBudgetAsync(int id, string userId)
+        public async Task<bool> DeleteBudgetAsync(
+            int id, string userId)
         {
-            var budget = await _context.Budgets
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id && b.UserId == userId);
+            var budget =
+                await _budgetRepository.GetByIdAsync(id, userId);
 
             if (budget == null)
             {
                 return false;
             }
 
-            _context.Budgets.Remove(budget);
-
-            await _context.SaveChangesAsync();
+            await _budgetRepository.DeleteAsync(budget);
+            await _budgetRepository.SaveChangesAsync();
 
             return true;
         }
 
-        private async Task<BudgetDto> MapBudgetAsync(Budget budget)
+        private async Task<BudgetDto> MapBudgetAsync(
+            Budget budget)
         {
-            var spentAmount = await _context.Transactions
-                .Where(t =>
-                    t.UserId == budget.UserId &&
-                    t.CategoryId == budget.CategoryId &&
-                    t.Type == TransactionType.Expense &&
-                    t.TransactionDate >= budget.StartDate &&
-                    t.TransactionDate <= budget.EndDate)
-                .SumAsync(t => (decimal?)t.Amount) ?? 0;
+            decimal spentAmount =
+                await _budgetRepository.GetSpentAmountAsync(
+                    budget.UserId,
+                    budget.CategoryId,
+                    budget.StartDate,
+                    budget.EndDate);
+
+            decimal remainingAmount = budget.Amount - spentAmount;
 
             return new BudgetDto
             {
@@ -134,7 +139,7 @@ namespace FinanceMarketSimulator.BLL.Services
                 Name = budget.Name,
                 Amount = budget.Amount,
                 SpentAmount = spentAmount,
-                RemainingAmount = budget.Amount - spentAmount,
+                RemainingAmount = remainingAmount,
                 IsExceeded = spentAmount > budget.Amount,
                 StartDate = budget.StartDate,
                 EndDate = budget.EndDate,
