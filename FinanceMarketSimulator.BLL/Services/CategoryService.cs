@@ -78,7 +78,7 @@ namespace FinanceMarketSimulator.BLL.Services
             {
                 Id = category.Id,
                 Name = category.Name,
-                Type = category.Type.ToString()
+                Type = category.Type
             };
         }
 
