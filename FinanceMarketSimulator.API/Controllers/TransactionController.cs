@@ -69,6 +69,29 @@ namespace FinanceMarketSimulator.API.Controllers
             }
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateTransaction(
+            int id,
+            UpdateTransactionDto dto)
+        {
+            try
+            {
+                var transaction = await _transactionService
+                    .UpdateTransactionAsync(id, dto, GetUserId());
+
+                if (transaction == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(transaction);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTransaction(int id)
         {

@@ -12,7 +12,13 @@ namespace FinanceMarketSimulator.BLL.Services
         Task<CategoryDto> CreateCategoryAsync(
             CreateCategoryDto dto,
             string userId);
+        
 
         Task<bool> DeleteCategoryAsync(int id, string userId);
+
+        Task<CategoryDto> UpdateCategoryAsync(
+            int id,
+            UpdateCategoryDto dto,
+            string userId);
     }
 }

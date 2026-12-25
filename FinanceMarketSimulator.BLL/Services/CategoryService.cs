@@ -1,9 +1,7 @@
 using FinanceMarketSimulator.BLL.DTOs;
-using FinanceMarketSimulator.BLL.Services;
 using FinanceMarketSimulator.DAL.Entities;
 using FinanceMarketSimulator.DAL.Enums;
 using FinanceMarketSimulator.DAL.Repositories;
-using Microsoft.EntityFrameworkCore;
 
 namespace FinanceMarketSimulator.BLL.Services
 {
@@ -31,7 +29,8 @@ namespace FinanceMarketSimulator.BLL.Services
         }
 
         public async Task<CategoryDto?> GetCategoryByIdAsync(
-            int id, string userId)
+            int id,
+            string userId)
         {
             var category =
                 await _categoryRepository.GetByIdAsync(id, userId);
@@ -50,7 +49,8 @@ namespace FinanceMarketSimulator.BLL.Services
         }
 
         public async Task<CategoryDto> CreateCategoryAsync(
-            CreateCategoryDto dto, string userId)
+            CreateCategoryDto dto,
+            string userId)
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
             {
@@ -78,12 +78,62 @@ namespace FinanceMarketSimulator.BLL.Services
             {
                 Id = category.Id,
                 Name = category.Name,
-                Type = category.Type.ToString()
+                Type = category.Type
+            };
+        }
+
+        public async Task<CategoryDto?> UpdateCategoryAsync(
+            int id,
+            UpdateCategoryDto dto,
+            string userId)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                throw new InvalidOperationException(
+                    "Category name is required.");
+            }
+
+            if (!Enum.IsDefined(typeof(CategoryType), dto.Type))
+            {
+                throw new InvalidOperationException(
+                    "Invalid category type.");
+            }
+
+            var category =
+                await _categoryRepository.GetByIdAsync(id, userId);
+
+            if (category == null)
+            {
+                return null;
+            }
+
+            bool isUsed =
+                await _categoryRepository.HasTransactionsOrBudgetsAsync(
+                    id, userId);
+
+            if (isUsed && category.Type != dto.Type)
+            {
+                throw new InvalidOperationException(
+                    "Cannot change the type of a category that is being used.");
+            }
+
+            category.Name = dto.Name.Trim();
+            category.Type = dto.Type;
+
+            await _categoryRepository.UpdateAsync(category);
+            await _categoryRepository.SaveChangesAsync();
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Type = category.Type
             };
         }
 
         public async Task<bool> DeleteCategoryAsync(
-            int id, string userId)
+            int id,
+            string userId)
         {
             var category =
                 await _categoryRepository.GetByIdAsync(id, userId);

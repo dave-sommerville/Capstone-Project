@@ -21,6 +21,13 @@ namespace FinanceMarketSimulator.DAL.Repositories
                 .Where(c => c.UserId == userId)
                 .ToListAsync();
         }
+        
+        
+        public Task UpdateAsync(Category category)
+        {
+            _context.Categories.Update(category);
+            return Task.CompletedTask;
+        }
 
         public async Task<Category?> GetByIdAsync(
             int id, string userId)

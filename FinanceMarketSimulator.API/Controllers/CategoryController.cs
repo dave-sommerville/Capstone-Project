@@ -61,6 +61,31 @@ namespace FinanceMarketSimulator.API.Controllers
                 category);
         }
 
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateCategory(
+            int id,
+            UpdateCategoryDto dto)
+        {
+            try
+            {
+                var category = await _categoryService
+                    .UpdateCategoryAsync(id, dto, GetUserId());
+
+                if (category == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(category);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+ 
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {

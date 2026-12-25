@@ -23,7 +23,6 @@ namespace FinanceMarketSimulator.Tests
         [Fact]
         public async Task GetAllCategoriesAsync_ReturnsCategories()
         {
-            // Arrange
             var categories = new List<Category>
             {
                 new Category
@@ -39,10 +38,8 @@ namespace FinanceMarketSimulator.Tests
                 .Setup(r => r.GetAllByUserIdAsync("user1"))
                 .ReturnsAsync(categories);
 
-            // Act
             var result = await _service.GetAllCategoriesAsync("user1");
 
-            // Assert
             Assert.Single(result);
             Assert.Equal("Salary", result[0].Name);
             Assert.Equal(CategoryType.Income, result[0].Type);
@@ -51,7 +48,6 @@ namespace FinanceMarketSimulator.Tests
         [Fact]
         public async Task GetCategoryByIdAsync_ReturnsCategory()
         {
-            // Arrange
             var category = new Category
             {
                 Id = 1,
@@ -64,10 +60,8 @@ namespace FinanceMarketSimulator.Tests
                 .Setup(r => r.GetByIdAsync(1, "user1"))
                 .ReturnsAsync(category);
 
-            // Act
             var result = await _service.GetCategoryByIdAsync(1, "user1");
 
-            // Assert
             Assert.NotNull(result);
             Assert.Equal("Food", result.Name);
             Assert.Equal(CategoryType.Expense, result.Type);
@@ -76,32 +70,26 @@ namespace FinanceMarketSimulator.Tests
         [Fact]
         public async Task GetCategoryByIdAsync_ReturnsNullWhenNotFound()
         {
-            // Arrange
             _repositoryMock
                 .Setup(r => r.GetByIdAsync(1, "user1"))
                 .ReturnsAsync((Category?)null);
 
-            // Act
             var result = await _service.GetCategoryByIdAsync(1, "user1");
 
-            // Assert
             Assert.Null(result);
         }
 
         [Fact]
         public async Task CreateCategoryAsync_CreatesCategory()
         {
-            // Arrange
             var dto = new CreateCategoryDto
             {
                 Name = "  Salary  ",
                 Type = CategoryType.Income
             };
 
-            // Act
             var result = await _service.CreateCategoryAsync(dto, "user1");
 
-            // Assert
             Assert.Equal("Salary", result.Name);
             Assert.Equal(CategoryType.Income, result.Type);
 
@@ -113,21 +101,18 @@ namespace FinanceMarketSimulator.Tests
                 Times.Once);
 
             _repositoryMock.Verify(
-                r => r.SaveChangesAsync(),
-                Times.Once);
+                r => r.SaveChangesAsync(), Times.Once);
         }
 
         [Fact]
         public async Task CreateCategoryAsync_ThrowsExceptionWhenNameIsEmpty()
         {
-            // Arrange
             var dto = new CreateCategoryDto
             {
                 Name = " ",
                 Type = CategoryType.Income
             };
 
-            // Act and Assert
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => _service.CreateCategoryAsync(dto, "user1"));
         }
@@ -135,14 +120,12 @@ namespace FinanceMarketSimulator.Tests
         [Fact]
         public async Task CreateCategoryAsync_ThrowsExceptionForInvalidType()
         {
-            // Arrange
             var dto = new CreateCategoryDto
             {
                 Name = "Other",
                 Type = (CategoryType)999
             };
 
-            // Act and Assert
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => _service.CreateCategoryAsync(dto, "user1"));
         }
@@ -150,7 +133,6 @@ namespace FinanceMarketSimulator.Tests
         [Fact]
         public async Task DeleteCategoryAsync_DeletesUnusedCategory()
         {
-            // Arrange
             var category = new Category
             {
                 Id = 1,
@@ -167,25 +149,20 @@ namespace FinanceMarketSimulator.Tests
                 .Setup(r => r.HasTransactionsOrBudgetsAsync(1, "user1"))
                 .ReturnsAsync(false);
 
-            // Act
             var result = await _service.DeleteCategoryAsync(1, "user1");
 
-            // Assert
             Assert.True(result);
 
             _repositoryMock.Verify(
-                r => r.DeleteAsync(category),
-                Times.Once);
+                r => r.DeleteAsync(category), Times.Once);
 
             _repositoryMock.Verify(
-                r => r.SaveChangesAsync(),
-                Times.Once);
+                r => r.SaveChangesAsync(), Times.Once);
         }
 
         [Fact]
         public async Task DeleteCategoryAsync_ThrowsExceptionWhenCategoryIsUsed()
         {
-            // Arrange
             var category = new Category
             {
                 Id = 1,
@@ -202,7 +179,6 @@ namespace FinanceMarketSimulator.Tests
                 .Setup(r => r.HasTransactionsOrBudgetsAsync(1, "user1"))
                 .ReturnsAsync(true);
 
-            // Act and Assert
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => _service.DeleteCategoryAsync(1, "user1"));
         }
@@ -210,15 +186,109 @@ namespace FinanceMarketSimulator.Tests
         [Fact]
         public async Task DeleteCategoryAsync_ReturnsFalseWhenCategoryNotFound()
         {
-            // Arrange
             _repositoryMock
                 .Setup(r => r.GetByIdAsync(1, "user1"))
                 .ReturnsAsync((Category?)null);
 
-            // Act
             var result = await _service.DeleteCategoryAsync(1, "user1");
 
             Assert.False(result);
+        }
+
+        [Fact]
+        public async Task UpdateCategoryAsync_UpdatesCategorySuccessfully()
+        {
+            var category = new Category
+            {
+                Id = 1,
+                Name = "Old Name",
+                Type = CategoryType.Expense
+            };
+
+            _repositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(category);
+
+            _repositoryMock
+                .Setup(r => r.HasTransactionsOrBudgetsAsync(1, "user1"))
+                .ReturnsAsync(false);
+
+            var dto = new UpdateCategoryDto
+            {
+                Name = "New Name",
+                Type = CategoryType.Expense
+            };
+
+            var result = await _service.UpdateCategoryAsync(1, dto, "user1");
+
+            Assert.NotNull(result);
+            Assert.Equal("New Name", result.Name);
+            Assert.Equal(CategoryType.Expense, result.Type);
+
+            _repositoryMock.Verify(
+                r => r.UpdateAsync(category), Times.Once);
+
+            _repositoryMock.Verify(
+                r => r.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task UpdateCategoryAsync_ReturnsNullWhenCategoryNotFound()
+        {
+            _repositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync((Category?)null);
+
+            var dto = new UpdateCategoryDto
+            {
+                Name = "New Name",
+                Type = CategoryType.Expense
+            };
+
+            var result = await _service.UpdateCategoryAsync(1, dto, "user1");
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task UpdateCategoryAsync_RejectsEmptyName()
+        {
+            var dto = new UpdateCategoryDto
+            {
+                Name = " ",
+                Type = CategoryType.Expense
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateCategoryAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateCategoryAsync_RejectsChangingTypeWhenCategoryIsUsed()
+        {
+            var category = new Category
+            {
+                Id = 1,
+                Name = "Food",
+                Type = CategoryType.Expense
+            };
+
+            _repositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(category);
+
+            _repositoryMock
+                .Setup(r => r.HasTransactionsOrBudgetsAsync(1, "user1"))
+                .ReturnsAsync(true);
+
+            var dto = new UpdateCategoryDto
+            {
+                Name = "Salary",
+                Type = CategoryType.Income
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateCategoryAsync(1, dto, "user1"));
         }
     }
 }

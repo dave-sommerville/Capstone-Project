@@ -14,7 +14,6 @@ namespace FinanceMarketSimulator.DAL.Repositories
             _context = context;
         }
 
-
         public async Task<List<Transaction>> GetByUserAndDateRangeAsync(
             string userId,
             DateTime startDate,
@@ -27,7 +26,6 @@ namespace FinanceMarketSimulator.DAL.Repositories
                     t.TransactionDate < endDate.Date.AddDays(1))
                 .ToListAsync();
         }
-
 
         public async Task<List<Transaction>> GetAllByUserIdAsync(
             string userId)
@@ -51,6 +49,12 @@ namespace FinanceMarketSimulator.DAL.Repositories
         public async Task AddAsync(Transaction transaction)
         {
             await _context.Transactions.AddAsync(transaction);
+        }
+
+        public Task UpdateAsync(Transaction transaction)
+        {
+            _context.Transactions.Update(transaction);
+            return Task.CompletedTask;
         }
 
         public Task DeleteAsync(Transaction transaction)

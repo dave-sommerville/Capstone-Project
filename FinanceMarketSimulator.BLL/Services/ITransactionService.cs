@@ -15,6 +15,11 @@ namespace FinanceMarketSimulator.BLL.Services
             CreateTransactionDto dto,
             string userId);
 
+        Task<TransactionDto?> UpdateTransactionAsync(
+            int id,
+            UpdateTransactionDto dto,
+            string userId);
+
         Task<bool> DeleteTransactionAsync(int id, string userId);
     }
 }

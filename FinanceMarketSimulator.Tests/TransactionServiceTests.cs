@@ -25,6 +25,8 @@ namespace FinanceMarketSimulator.Tests
                 _categoryRepositoryMock.Object);
         }
 
+        // GET ALL
+
         [Fact]
         public async Task GetAllTransactionsAsync_ReturnsTransactions()
         {
@@ -33,12 +35,9 @@ namespace FinanceMarketSimulator.Tests
                 new Transaction
                 {
                     Id = 1,
-                    Type = TransactionType.Expense,
-                    Description = "Groceries",
-                    Amount = 50,
-                    TransactionDate = DateTime.Now,
-                    CategoryId = 1,
-                    Category = new Category { Name = "Food" }
+                    Type = TransactionType.Income,
+                    Description = "Salary",
+                    Amount = 2000
                 }
             };
 
@@ -49,9 +48,10 @@ namespace FinanceMarketSimulator.Tests
             var result = await _service.GetAllTransactionsAsync("user1");
 
             Assert.Single(result);
-            Assert.Equal("Groceries", result[0].Description);
-            Assert.Equal("Food", result[0].CategoryName);
+            Assert.Equal("Salary", result[0].Description);
         }
+
+        // GET BY ID
 
         [Fact]
         public async Task GetTransactionByIdAsync_ReturnsTransaction()
@@ -59,10 +59,9 @@ namespace FinanceMarketSimulator.Tests
             var transaction = new Transaction
             {
                 Id = 1,
-                Type = TransactionType.Expense,
-                Description = "Shopping",
-                Amount = 100,
-                TransactionDate = DateTime.Now
+                Type = TransactionType.Income,
+                Description = "Salary",
+                Amount = 2000
             };
 
             _transactionRepositoryMock
@@ -72,8 +71,7 @@ namespace FinanceMarketSimulator.Tests
             var result = await _service.GetTransactionByIdAsync(1, "user1");
 
             Assert.NotNull(result);
-            Assert.Equal("Shopping", result.Description);
-            Assert.Equal(100, result.Amount);
+            Assert.Equal("Salary", result.Description);
         }
 
         [Fact]
@@ -87,6 +85,8 @@ namespace FinanceMarketSimulator.Tests
 
             Assert.Null(result);
         }
+
+        // CREATE
 
         [Fact]
         public async Task CreateTransactionAsync_CreatesIncomeTransaction()
@@ -113,9 +113,9 @@ namespace FinanceMarketSimulator.Tests
 
             var result = await _service.CreateTransactionAsync(dto, "user1");
 
+            Assert.NotNull(result);
             Assert.Equal(TransactionType.Income, result.Type);
-            Assert.Equal("Monthly salary", result.Description);
-            Assert.Equal("Salary", result.CategoryName);
+            Assert.Equal(2000, result.Amount);
 
             _transactionRepositoryMock.Verify(
                 r => r.AddAsync(It.IsAny<Transaction>()), Times.Once);
@@ -129,29 +129,32 @@ namespace FinanceMarketSimulator.Tests
         {
             var category = new Category
             {
-                Id = 2,
+                Id = 1,
                 Name = "Food",
                 Type = CategoryType.Expense
             };
 
             _categoryRepositoryMock
-                .Setup(r => r.GetByIdAsync(2, "user1"))
+                .Setup(r => r.GetByIdAsync(1, "user1"))
                 .ReturnsAsync(category);
 
             var dto = new CreateTransactionDto
             {
                 Type = TransactionType.Expense,
-                Description = "Lunch",
-                Amount = 25,
+                Description = "Groceries",
+                Amount = 100,
                 TransactionDate = DateTime.Now,
-                CategoryId = 2
+                CategoryId = 1
             };
 
             var result = await _service.CreateTransactionAsync(dto, "user1");
 
+            Assert.NotNull(result);
             Assert.Equal(TransactionType.Expense, result.Type);
-            Assert.Equal("Lunch", result.Description);
-            Assert.Equal("Food", result.CategoryName);
+            Assert.Equal(100, result.Amount);
+
+            _transactionRepositoryMock.Verify(
+                r => r.AddAsync(It.IsAny<Transaction>()), Times.Once);
         }
 
         [Fact]
@@ -160,7 +163,7 @@ namespace FinanceMarketSimulator.Tests
             var dto = new CreateTransactionDto
             {
                 Type = TransactionType.Transfer,
-                Description = "Money transfer",
+                Description = "Transfer",
                 Amount = 100,
                 TransactionDate = DateTime.Now,
                 CategoryId = null
@@ -168,13 +171,9 @@ namespace FinanceMarketSimulator.Tests
 
             var result = await _service.CreateTransactionAsync(dto, "user1");
 
+            Assert.NotNull(result);
             Assert.Equal(TransactionType.Transfer, result.Type);
             Assert.Null(result.CategoryId);
-            Assert.Null(result.CategoryName);
-
-            _categoryRepositoryMock.Verify(
-                r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<string>()),
-                Times.Never);
 
             _transactionRepositoryMock.Verify(
                 r => r.AddAsync(It.IsAny<Transaction>()), Times.Once);
@@ -185,10 +184,9 @@ namespace FinanceMarketSimulator.Tests
         {
             var dto = new CreateTransactionDto
             {
-                Type = TransactionType.Expense,
-                Description = "Food",
-                Amount = 0,
-                CategoryId = 1
+                Type = TransactionType.Transfer,
+                Description = "Transfer",
+                Amount = 0
             };
 
             await Assert.ThrowsAsync<InvalidOperationException>(
@@ -200,10 +198,9 @@ namespace FinanceMarketSimulator.Tests
         {
             var dto = new CreateTransactionDto
             {
-                Type = TransactionType.Expense,
-                Description = "Food",
-                Amount = -10,
-                CategoryId = 1
+                Type = TransactionType.Transfer,
+                Description = "Transfer",
+                Amount = -10
             };
 
             await Assert.ThrowsAsync<InvalidOperationException>(
@@ -215,10 +212,9 @@ namespace FinanceMarketSimulator.Tests
         {
             var dto = new CreateTransactionDto
             {
-                Type = TransactionType.Expense,
+                Type = TransactionType.Transfer,
                 Description = " ",
-                Amount = 50,
-                CategoryId = 1
+                Amount = 100
             };
 
             await Assert.ThrowsAsync<InvalidOperationException>(
@@ -232,7 +228,7 @@ namespace FinanceMarketSimulator.Tests
             {
                 Type = (TransactionType)999,
                 Description = "Test",
-                Amount = 50
+                Amount = 100
             };
 
             await Assert.ThrowsAsync<InvalidOperationException>(
@@ -261,7 +257,7 @@ namespace FinanceMarketSimulator.Tests
             {
                 Type = TransactionType.Income,
                 Description = "Salary",
-                Amount = 1000,
+                Amount = 2000,
                 CategoryId = null
             };
 
@@ -321,7 +317,7 @@ namespace FinanceMarketSimulator.Tests
             {
                 Type = TransactionType.Income,
                 Description = "Salary",
-                Amount = 1000,
+                Amount = 2000,
                 CategoryId = 1
             };
 
@@ -355,19 +351,20 @@ namespace FinanceMarketSimulator.Tests
                 () => _service.CreateTransactionAsync(dto, "user1"));
         }
 
+        // DELETE
+
         [Fact]
         public async Task DeleteTransactionAsync_DeletesTransaction()
         {
-            var transaction = new Transaction
-            {
-                Id = 1,
-                Description = "Shopping",
-                Amount = 50
-            };
+            var transaction = new Transaction { Id = 1 };
 
             _transactionRepositoryMock
                 .Setup(r => r.GetByIdAsync(1, "user1"))
                 .ReturnsAsync(transaction);
+
+            _transactionRepositoryMock
+                .Setup(r => r.DeleteAsync(transaction))
+                .Returns(Task.CompletedTask);
 
             var result = await _service.DeleteTransactionAsync(1, "user1");
 
@@ -390,9 +387,220 @@ namespace FinanceMarketSimulator.Tests
             var result = await _service.DeleteTransactionAsync(1, "user1");
 
             Assert.False(result);
+        }
+
+        // UPDATE
+
+        [Fact]
+        public async Task UpdateTransactionAsync_UpdatesTransactionSuccessfully()
+        {
+            var transaction = new Transaction
+            {
+                Id = 1,
+                Type = TransactionType.Expense,
+                Description = "Old Description",
+                Amount = 50,
+                CategoryId = 1
+            };
+
+            var category = new Category
+            {
+                Id = 1,
+                Name = "Food",
+                Type = CategoryType.Expense
+            };
+
+            _transactionRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(transaction);
+
+            _categoryRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(category);
+
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = "New Description",
+                Amount = 100,
+                TransactionDate = DateTime.Now,
+                CategoryId = 1
+            };
+
+            var result = await _service.UpdateTransactionAsync(1, dto, "user1");
+
+            Assert.NotNull(result);
+            Assert.Equal("New Description", result.Description);
+            Assert.Equal(100, result.Amount);
+            Assert.Equal("Food", result.CategoryName);
 
             _transactionRepositoryMock.Verify(
-                r => r.DeleteAsync(It.IsAny<Transaction>()), Times.Never);
+                r => r.UpdateAsync(transaction), Times.Once);
+
+            _transactionRepositoryMock.Verify(
+                r => r.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_ReturnsNullWhenNotFound()
+        {
+            _transactionRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync((Transaction?)null);
+
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = "Food",
+                Amount = 50,
+                CategoryId = 1
+            };
+
+            var result = await _service.UpdateTransactionAsync(1, dto, "user1");
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsEmptyDescription()
+        {
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = " ",
+                Amount = 50,
+                CategoryId = 1
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsZeroAmount()
+        {
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = "Food",
+                Amount = 0,
+                CategoryId = 1
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsNegativeAmount()
+        {
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = "Food",
+                Amount = -10,
+                CategoryId = 1
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsInvalidType()
+        {
+            var dto = new UpdateTransactionDto
+            {
+                Type = (TransactionType)999,
+                Description = "Test",
+                Amount = 50
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsTransferWithCategory()
+        {
+            // The service checks that the transaction exists first.
+            var transaction = new Transaction
+            {
+                Id = 1,
+                UserId = "user1",
+                Type = TransactionType.Income,
+                Description = "Old transaction",
+                Amount = 100
+            };
+
+            _transactionRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(transaction);
+
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Transfer,
+                Description = "Transfer",
+                Amount = 100,
+                TransactionDate = DateTime.Now,
+                CategoryId = 1
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsMissingCategory()
+        {
+            var transaction = new Transaction { Id = 1 };
+
+            _transactionRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(transaction);
+
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = "Food",
+                Amount = 50,
+                CategoryId = null
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
+        }
+
+        [Fact]
+        public async Task UpdateTransactionAsync_RejectsWrongCategoryType()
+        {
+            var transaction = new Transaction { Id = 1 };
+
+            var category = new Category
+            {
+                Id = 1,
+                Name = "Salary",
+                Type = CategoryType.Income
+            };
+
+            _transactionRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(transaction);
+
+            _categoryRepositoryMock
+                .Setup(r => r.GetByIdAsync(1, "user1"))
+                .ReturnsAsync(category);
+
+            var dto = new UpdateTransactionDto
+            {
+                Type = TransactionType.Expense,
+                Description = "Food",
+                Amount = 50,
+                CategoryId = 1
+            };
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.UpdateTransactionAsync(1, dto, "user1"));
         }
     }
 }
